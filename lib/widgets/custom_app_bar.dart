@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:food/widgets/custom_text.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -16,13 +17,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: centerTitle,
-      title: Text(
-        title,
-        style: const TextStyle(
+      title: CustomText(
+        text: title,
           fontWeight: FontWeight.w700,
           fontSize: 20,
-          color: Colors.black,
-        ),
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 2,

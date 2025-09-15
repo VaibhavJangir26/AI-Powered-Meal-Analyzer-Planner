@@ -2,7 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:food/model/history_model.dart';
 import 'package:food/providers/history_provider.dart';
+import 'package:food/screens/history_detail_screen.dart';
 import 'package:food/widgets/custom_app_bar.dart';
+import 'package:food/widgets/custom_text.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -13,18 +17,17 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  // Track expanded state for "Read More/Less"
-  final Map<int, bool> _expandedMap = {};
+  final Map<int, bool> expandText = {};
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() =>
-        Provider.of<HistoryProvider>(context, listen: false).loadMessages());
+    Future.microtask(() => Provider.of<HistoryProvider>(context, listen: false).getHistory());
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: CustomAppBar(
         title: "History",
@@ -36,9 +39,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               final shouldClear = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text("Clear All History?"),
-                  content: const Text(
-                      "This will permanently delete all saved history."),
+                  title: const Text("delete all history"),
+                  content: const Text("are you sure to delete all history"),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
@@ -46,9 +48,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text(
+                      child: Text(
                         "Clear All",
-                        style: TextStyle(color: Colors.red),
+                        style: TextStyle(color: Colors.red.shade300),
                       ),
                     ),
                   ],
@@ -57,7 +59,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
               if (shouldClear == true) {
                 await Provider.of<HistoryProvider>(context, listen: false)
-                    .clearAllMessages();
+                    .deleteAllHistory();
               }
             },
           ),
@@ -66,21 +68,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: SafeArea(
         child: Consumer<HistoryProvider>(
           builder: (context, historyProvider, child) {
-            final messages = historyProvider.messages;
+            final historyData = historyProvider.his;
 
-            if (messages.isEmpty) {
+            if (historyData.isEmpty) {
               return const Center(
                 child: Text("No history found"),
               );
             }
 
-            return ListView.separated(
-              itemCount: messages.length,
-              separatorBuilder: (context, index) => const Divider(),
+            return ListView.builder(
+              itemCount: historyData.length,
               itemBuilder: (context, index) {
-                final HistoryModel msg = messages[index];
-
-                // Remove duplicate images
+                final HistoryModel msg = historyData[index];
                 List<String> imageList = [];
                 if (msg.images != null && msg.images!.isNotEmpty) {
                   imageList = msg.images!
@@ -89,85 +88,103 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       .toSet()
                       .toList();
                 }
-
-                final bool isExpanded = _expandedMap[index] ?? false;
-
-                return ListTile(
-                  title: Text(
-                    msg.prompt,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (msg.response != null && msg.response!.isNotEmpty)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                final bool isExpanded = expandText[index] ?? false;
+                return Container(
+                  margin: EdgeInsets.symmetric(horizontal: 10,vertical: 6),
+                  child: GestureDetector(
+                    onTap: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context)=>HistoryDetailScreen(meal: msg.meal!)));
+                    },
+                    child: Card(
+                      elevation: 2,
+                      child: ListTile(
+                        title: Row(
                           children: [
-                            Text(
-                              msg.response!,
-                              maxLines: isExpanded ? null : 5,
-                              overflow: isExpanded
-                                  ? TextOverflow.visible
-                                  : TextOverflow.ellipsis,
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _expandedMap[index] = !isExpanded;
-                                });
-                              },
+                            Expanded(
+                              flex: 16,
                               child: Text(
-                                isExpanded ? "Read Less" : "Read More",
-                                style: const TextStyle(
-                                  color: Colors.blue,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                msg.prompt,
+                                textAlign: TextAlign.start,
+                                style: GoogleFonts.poppins(fontWeight: FontWeight.bold,),
                               ),
                             ),
+                            Spacer(),
+                            Expanded(flex: 1,
+                                child: GestureDetector(
+                              onTap: ()async{
+                                  await historyProvider.deleteHistory(msg.id);
+                              },
+                              child: Icon(Icons.delete,color: Colors.red.shade300,),))
                           ],
                         ),
-
-                      if (imageList.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8.0),
-                          child: SizedBox(
-                            height: 60,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: imageList.length,
-                              separatorBuilder: (_, __) =>
-                              const SizedBox(width: 6),
-                              itemBuilder: (context, i) {
-                                return ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.file(
-                                    File(imageList[i]),
-                                    width: 60,
-                                    height: 60,
-                                    fit: BoxFit.cover,
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (msg.response != null && msg.response!.isNotEmpty)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    msg.response!,
+                                    maxLines: isExpanded ? null : 5,
+                                    overflow: isExpanded
+                                        ? TextOverflow.visible
+                                        : TextOverflow.ellipsis,
                                   ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        expandText[index] = !isExpanded;
+                                      });
+                                    },
+                                    child: Text(
+                                      isExpanded ? "Read Less" : "Read More",
+                                      style: const TextStyle(
+                                        color: Colors.blue,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
 
-                      if (msg.createdAt != null)
-                        Text(
-                          msg.createdAt.toString(),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
+                            if (imageList.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: SizedBox(
+                                  height: 60,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: imageList.length,
+                                    separatorBuilder: (context, index) =>
+                                    const SizedBox(width: 6),
+                                    itemBuilder: (context, i) {
+                                      return ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.file(
+                                          File(imageList[i]),
+                                          width: 70,
+                                          height: 70,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+
+                            if (msg.createdAt != null)
+                              CustomText(
+                                text: msg.createdAt != null
+                                    ? DateFormat("yyyy-MM-dd, HH:mm a").format(msg.createdAt!)
+                                    : "",
+                                fontSize: 14,
+                                color: Colors.blue.shade800,
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () async {
-                      await historyProvider.deleteMessage(msg.id);
-                    },
+                      ),
+                    ),
                   ),
                 );
               },

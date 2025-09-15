@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:food/others/flutter_toast.dart';
 import 'package:food/providers/img_selector_provider.dart';
 import 'package:food/widgets/custom_text.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -35,8 +36,18 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               SizedBox(height: height * .02),
 
-              CustomText(text: "Welcome",fontWeight: FontWeight.w700,fontSize: 30,),
-              Text("Take photo your meal to start analyzing",style: GoogleFonts.abel(fontWeight: FontWeight.w700,fontSize: 20,)),
+              CustomText(
+                text: "Welcome",
+                fontWeight: FontWeight.w700,
+                fontSize: 30,
+              ),
+              Text(
+                "Take photo your meal to start analyzing",
+                style: GoogleFonts.abel(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                ),
+              ),
 
               imgProvider.images.isNotEmpty
                   ? SizedBox(
@@ -44,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: imgProvider.images.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        separatorBuilder: (context,index) => const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(12),
@@ -65,64 +76,73 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         color: Colors.grey[300],
-                        gradient: LinearGradient(colors: [
-                          Color(0xffcfd9df),
-                          Color(0xffe2ebf0),
-                        ]),
-                        image: DecorationImage(image: AssetImage("assets/images/food.jpg"),fit: BoxFit.cover)
+                        gradient: LinearGradient(
+                          colors: [Color(0xffcfd9df), Color(0xffe2ebf0)],
+                        ),
+                        image: DecorationImage(
+                          image: AssetImage("assets/images/food.jpg"),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
 
               const SizedBox(height: 12),
 
               Align(
-                  alignment: Alignment.topLeft,
-                  child: CustomText(text: "Select Images",fontWeight: FontWeight.w700,fontSize: 20,)),
-
+                alignment: Alignment.topLeft,
+                child: CustomText(
+                  text: "Select Images",
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                ),
+              ),
 
               Container(
                 width: width,
                 padding: EdgeInsets.all(10),
-                margin: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
+                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  gradient: LinearGradient(colors: [
-                    Color(0xfffbc2eb),
-                    Color(0xffa6c1ee),
-                  ])
+                  color: Theme.of(context).secondaryHeaderColor,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xffa1c4fd),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)
-                        )
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () =>
                           imgProvider.selectImages(source: ImageSource.gallery),
-                      child: const CustomText(text: "Gallery",fontWeight: FontWeight.bold,fontSize: 14),
+                      child: const CustomText(
+                        text: "Gallery",
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xffa1c4fd),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)
-                          )
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () =>
                           imgProvider.selectImages(source: ImageSource.camera),
-                      child: const CustomText(text: "Camera",fontWeight: FontWeight.bold,fontSize: 14),                    ),
+                      child: const CustomText(
+                        text: "Camera",
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xffa1c4fd),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)
-                          )
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () {
                         imgProvider.removeAllImages();
@@ -130,8 +150,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       child:
                           imgProvider.images.length == 1 ||
                               imgProvider.images.isEmpty
-                          ? const CustomText(text: "Remove",fontWeight: FontWeight.bold,fontSize: 14)
-                          : const CustomText(text: "Remove All",fontWeight: FontWeight.bold,fontSize: 14),
+                          ? const CustomText(
+                              text: "Remove",
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            )
+                          : const CustomText(
+                              text: "Remove All",
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                     ),
                   ],
                 ),
@@ -139,59 +167,75 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 20),
 
-              if (provider.isLoading) SizedBox(
+              if (provider.isLoading)
+                SizedBox(
                   width: 30,
                   height: 30,
-                  child: const CircularProgressIndicator()),
+                  child: const CircularProgressIndicator(),
+                ),
 
               if (provider.responseText != null && !provider.isLoading)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  margin: EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: CustomText(
-                    text: provider.responseText!,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: CustomText(text: "AI Response"),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      margin: EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).secondaryHeaderColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: CustomText(
+                        text: provider.responseText!,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               const SizedBox(height: 20),
 
               if (provider.responseText != null && !provider.isLoading)
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade200,
+                    backgroundColor: Theme.of(context).secondaryHeaderColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)
-                    )
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   onPressed: () {
                     promtController.clear();
                     imgProvider.removeAllImages();
-                    provider.resText=null;
+                    provider.resText = null;
                   },
-                  child: const CustomText(text: "Clear",fontWeight: FontWeight.bold,fontSize: 18,),
+                  child: const CustomText(
+                    text: "Clear",
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
             ],
           ),
         ),
       ),
-      
+
       bottomNavigationBar: Container(
         width: width,
         margin: const EdgeInsets.all(10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.blue.shade200,
+          color: Theme.of(context).secondaryHeaderColor,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: TextFormField(
@@ -207,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -223,7 +267,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(
                             children: [
                               ListTile(
-                                leading: const Icon(Icons.photo_library_rounded),
+                                leading: const Icon(
+                                  Icons.photo_library_rounded,
+                                ),
                                 title: const Text("Gallery"),
                                 onTap: () {
                                   imgProvider.selectImages(
@@ -250,49 +296,44 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Row(
                   children: [
-                    IconButton(onPressed: () {}, icon: const Icon(Icons.mic)),
+                    IconButton(onPressed: () {
+                      FlutterToast.showToast("Coming Soon");
+                    }, icon: const Icon(Icons.mic)),
                     const SizedBox(width: 10),
 
                     IconButton(
                       onPressed: () async {
                         final response = await provider.generatePlanFood(
                           prompt: promtController.text,
-                          images: imgProvider.images.map((x) => x.path).toList(),
+                          images: imgProvider.images
+                              .map((x) => x.path)
+                              .toList(),
                         );
 
                         if (response != null && response.isNotEmpty) {
-                          // Save to history
-                          final historyProvider =
-                          Provider.of<HistoryProvider>(context, listen: false);
+                          final historyProvider = Provider.of<HistoryProvider>(
+                            context,
+                            listen: false,
+                          );
 
-                          await historyProvider.addMessage(
+                          await historyProvider.addToHistory(
                             promtController.text,
                             response,
-                            images: imgProvider.images.map((x) => x.path).join(","), // ✅ save as comma-separated string
+                            images: imgProvider.images
+                                .map((x) => x.path)
+                                .join(","),
                           );
                         }
                       },
                       icon: const Icon(Icons.send),
                     ),
-
-                    // IconButton(
-                    //   onPressed: () {
-                    //     provider.generatePlanFood(
-                    //       prompt: promtController.text,
-                    //       images: imgProvider.images.map((x) => x.path).toList(),
-                    //     );
-                    //   },
-                    //   icon: const Icon(Icons.send),
-                    // ),
                   ],
                 ),
               ],
             ),
           ],
         ),
-      )
-        
-        
+      ),
     );
   }
 }

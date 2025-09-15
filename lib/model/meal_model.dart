@@ -1,4 +1,3 @@
-
 import 'nutrition_model.dart';
 
 class MealModel {
@@ -8,6 +7,11 @@ class MealModel {
   final List<String>? imagesPath;
   final Nutrition? nutrition;
   final List<String>? ingredients;
+  final int? dailyCalories;
+  final List<String>? dietaryRestrictions;
+  final String? healthGoal;
+  final List<String>? cuisinePreferences;
+  final int? mealsPerDay;
   final DateTime? createdAt;
 
   MealModel({
@@ -17,6 +21,11 @@ class MealModel {
     this.imagesPath,
     this.nutrition,
     this.ingredients,
+    this.dailyCalories,
+    this.dietaryRestrictions,
+    this.healthGoal,
+    this.cuisinePreferences,
+    this.mealsPerDay,
     this.createdAt,
   });
 
@@ -25,9 +34,14 @@ class MealModel {
       id: json['id'] ?? '',
       mealName: json['mealName'] ?? '',
       description: json['description'] ?? '',
-      imagesPath: json['imagePath'] ?? '',
-      nutrition: Nutrition.fromJson(json['nutrition']),
+      imagesPath: (json['imagesPath'] as List?)?.map((e) => e.toString()).toList(),
+      nutrition: json['nutrition'] != null ? Nutrition.fromJson(json['nutrition']) : null,
       ingredients: List<String>.from(json['ingredients'] ?? []),
+      dailyCalories: json['dailyCalories'],
+      dietaryRestrictions: List<String>.from(json['dietaryRestrictions'] ?? []),
+      healthGoal: json['healthGoal'],
+      cuisinePreferences: List<String>.from(json['cuisinePreferences'] ?? []),
+      mealsPerDay: json['mealsPerDay'],
       createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
     );
   }
@@ -37,12 +51,15 @@ class MealModel {
       'id': id,
       'mealName': mealName,
       'description': description,
-      'imagePath': imagesPath,
+      'imagesPath': imagesPath,
       'nutrition': nutrition?.toJson(),
       'ingredients': ingredients,
+      'dailyCalories': dailyCalories,
+      'dietaryRestrictions': dietaryRestrictions,
+      'healthGoal': healthGoal,
+      'cuisinePreferences': cuisinePreferences,
+      'mealsPerDay': mealsPerDay,
       'createdAt': createdAt?.toIso8601String(),
     };
   }
 }
-
-

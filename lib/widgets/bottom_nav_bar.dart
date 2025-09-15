@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:food/screens/home_screen.dart';
 import 'package:food/screens/profile_screen.dart';
-
 import '../screens/history_screen.dart';
 import '../screens/plan_screen.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
@@ -14,7 +13,12 @@ class BottomNavBar extends StatefulWidget {
 }
 
 class _BottomNavBarState extends State<BottomNavBar> {
-  List<Widget> screens = [HomeScreen(), PlanScreen(), HistoryScreen(),ProfileScreen()];
+  List<Widget> screens = [
+    HomeScreen(),
+    PlanScreen(),
+    HistoryScreen(),
+    ProfileScreen(),
+  ];
 
   List<PersistentBottomNavBarItem> navBarItems = [
     PersistentBottomNavBarItem(
@@ -46,6 +50,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
         context,
         screens: screens,
         items: navBarItems,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         navBarStyle: NavBarStyle.style9,
       ),
     );

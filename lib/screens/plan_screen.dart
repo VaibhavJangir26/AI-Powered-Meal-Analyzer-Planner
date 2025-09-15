@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
-
-import '../widgets/custom_app_bar.dart';
+import 'package:food/widgets/custom_app_bar.dart';
+import 'package:food/widgets/custom_text.dart';
+import 'package:provider/provider.dart';
+import '../model/meal_model.dart';
+import '../providers/generative_provider.dart';
+import '../providers/history_provider.dart';
+import '../providers/meal_provider.dart';
 
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
@@ -13,7 +18,312 @@ class _PlanScreenState extends State<PlanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "Planner"),
+      appBar: CustomAppBar(title: "Meal Planning"),
+      body: Consumer<MealPlanProvider>(
+        builder: (context, provider, _) {
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ListView(
+              children: [
+                const Text("Daily Calorie Target"),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    activeTrackColor: Colors.orange,
+                    inactiveTrackColor: Colors.grey.shade300,
+                    thumbColor: Colors.deepOrange,
+                    valueIndicatorColor: Colors.orange,
+                  ),
+                  child: Slider(
+                    value: provider.calories,
+                    min: 1000,
+                    max: 4000,
+                    divisions: 30,
+                    autofocus: true,
+                    label: provider.calories.round().toString(),
+                    onChanged: provider.updateCalories,
+                  ),
+                ),
+
+                CustomText(text: "Calories: ${provider.calories.round()}",fontWeight: FontWeight.bold,fontSize: 16,),
+
+                const SizedBox(height: 20),
+                const Text("Dietary Restrictions"),
+                Wrap(
+                  spacing: 10,
+                  children:
+                      [
+                        "Vegetarian",
+                        "Vegan",
+                        "Gluten-Free",
+                        "Keto",
+                        "Paleo",
+                        "Dairy-Free",
+                        "Nut-Free",
+                      ].map((item) {
+                        return ChoiceChip(
+                          label: Text(item),
+                          selected: provider.restrictions.contains(item),
+                          onSelected: (_) => provider.toggleRestriction(item),
+                        );
+                      }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                const Text("Health Goal"),
+                Wrap(
+                  spacing: 10,
+                  children:
+                      [
+                        "Weight Loss",
+                        "Muscle Gain",
+                        "Maintenance",
+                        "Energy Boost",
+                      ].map((goal) {
+                        return ChoiceChip(
+                          label: Text(goal),
+                          selected: provider.healthGoal == goal.toLowerCase(),
+                          onSelected: (_) =>
+                              provider.setHealthGoal(goal.toLowerCase()),
+                        );
+                      }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                const Text("Cuisine Preferences"),
+                Wrap(
+                  spacing: 10,
+                  children:
+                      [
+                        "Italian",
+                        "Asian",
+                        "Mediterranean",
+                        "Mexican",
+                        "Indian",
+                        "Middle Eastern",
+                        "American",
+                      ].map((cuisine) {
+                        return ChoiceChip(
+                          label: Text(cuisine),
+                          selected: provider.cuisines.contains(cuisine),
+                          onSelected: (_) => provider.toggleCuisine(cuisine),
+                        );
+                      }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                const Text("Meal Types"),
+                Wrap(
+                  spacing: 10,
+                  children: ["Breakfast", "Lunch", "Dinner", "Snacks"].map((
+                    type,
+                  ) {
+                    return ChoiceChip(
+                      label: Text(type),
+                      selected: provider.mealTypes.contains(type),
+                      onSelected: (_) => provider.toggleMealType(type),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                const Text("Number of Meals per Day"),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      provider.mealPerDay.toString(),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.remove_circle,
+                            color: Colors.redAccent,
+                          ),
+                          onPressed: provider.decrementMeals,
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.add_circle,
+                            color: Colors.green,
+                          ),
+                          onPressed: provider.incrementMeals,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final genProvider = Provider.of<GenerativeProvider>(
+                      context,
+                      listen: false,
+                    );
+                    final historyProvider = Provider.of<HistoryProvider>(
+                      context,
+                      listen: false,
+                    );
+                    final prompt =
+                        """
+Generate a meal plan:
+- Calories: ${provider.calories.round()}
+- Goal: ${provider.healthGoal}
+- Restrictions: ${provider.restrictions.join(", ")}
+- Cuisines: ${provider.cuisines.join(", ")}
+- Meals per day: ${provider.mealPerDay}
+- Meal types: ${provider.mealTypes.join(", ")}
+""";
+                    final res = await genProvider.generatePlanFood(
+                      prompt: prompt,
+                      images: [],
+                    );
+                    if (res != null && res.isNotEmpty) {
+                      final meal = MealModel(
+                        dailyCalories: provider.calories.round(),
+                        dietaryRestrictions: provider.restrictions,
+                        healthGoal: provider.healthGoal,
+                        cuisinePreferences: provider.cuisines,
+                        mealsPerDay: provider.mealPerDay,
+                        createdAt: DateTime.now(),
+                        mealName: provider.mealTypes.join(", "),
+                      );
+
+                      await historyProvider.addToHistory(
+                        prompt,
+                        res,
+                        meal: meal,
+                      );
+                      showGenBottomSheet(context, provider, res);
+                    }
+                  },
+                  child: Consumer<GenerativeProvider>(
+                    builder: (context, genProvider, _) {
+                      return genProvider.isLoading
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : CustomText(
+                              text: "Generate Meal Plan",
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
+  }
+
+  void showGenBottomSheet(BuildContext context, MealPlanProvider provider, String response) {
+    final genProvider = Provider.of<GenerativeProvider>(context, listen: false);
+    final prompt =
+        """
+Generate a meal plan:
+- Calories: ${provider.calories.round()}
+- Goal: ${provider.healthGoal}
+- Restrictions: ${provider.restrictions.join(", ")}
+- Cuisines: ${provider.cuisines.join(", ")}
+- Meals per day: ${provider.mealPerDay}
+""";
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      enableDrag: true,
+      isScrollControlled: true,
+      builder: (_) {
+        return ChangeNotifierProvider.value(
+          value: genProvider,
+          child: Consumer<GenerativeProvider>(
+            builder: (context, g, _) {
+              return SizedBox(
+                height: MediaQuery.of(context).size.height * 0.8,
+                child: Column(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Text(
+                        "Your AI Generated Meal Plan",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: g.isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : ListView(
+                              padding: const EdgeInsets.all(16),
+                              children: [
+                                CustomText(
+                                  text:
+                                      "Calories: ${provider.calories.round()}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                CustomText(
+                                  text:
+                                      "Restrictions: ${provider.restrictions.join(", ")}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                CustomText(
+                                  text: "Goal: ${provider.healthGoal}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                CustomText(
+                                  text:
+                                      "Cuisines: ${provider.cuisines.join(", ")}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                CustomText(
+                                  text:
+                                      "Meal types: ${provider.mealTypes.join(", ")}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                CustomText(
+                                  text: "Meals per day: ${provider.mealPerDay}",
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                const SizedBox(height: 20),
+                                if (g.responseText != null)
+                                  Text(g.responseText!)
+                                else
+                                  const CustomText(text: "no ai res"),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+
+    // immediately call AI when bottom sheet opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      genProvider.generatePlanFood(prompt: prompt, images: []);
+    });
   }
 }

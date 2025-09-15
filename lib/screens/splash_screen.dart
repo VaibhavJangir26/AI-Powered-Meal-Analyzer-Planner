@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:food/widgets/custom_text.dart';
 
 import '../widgets/bottom_nav_bar.dart';
 
@@ -29,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: SafeArea(child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Center(child: Text("this is splash screen"))
+          Center(child: CustomText(text: "Splash Screen",fontWeight: FontWeight.bold,fontSize: 40,))
         ],
       )),
     );

@@ -3,6 +3,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:food/providers/generative_provider.dart';
 import 'package:food/providers/history_provider.dart';
 import 'package:food/providers/img_selector_provider.dart';
+import 'package:food/providers/meal_provider.dart';
+import 'package:food/providers/theme_provider.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:provider/provider.dart';
 import 'screens/splash_screen.dart';
@@ -24,14 +26,21 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => GenerativeProvider()),
         ChangeNotifierProvider(create: (_)=>ImgSelectorProvider()),
         ChangeNotifierProvider(create: (_)=>HistoryProvider()),
+        ChangeNotifierProvider(create: (_)=>MealPlanProvider()),
+        ChangeNotifierProvider(create: (_)=>ThemeProvider()),
       ],
-      child: GetMaterialApp(
-        title: 'AI Food Planner',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue.shade200),
-        ),
-        home: const SplashScreen(),
+      child: Builder(
+        builder: (context) {
+          final themeProvider = context.watch<ThemeProvider>();
+          return GetMaterialApp(
+            title: 'AI Food Planner',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData.light(),
+            darkTheme: ThemeData.dark(),
+            themeMode: themeProvider.themeMode,
+            home: const SplashScreen(),
+          );
+        }
       ),
     );
   }
