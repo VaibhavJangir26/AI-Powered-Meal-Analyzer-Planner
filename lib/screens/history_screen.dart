@@ -2,12 +2,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:food/model/history_model.dart';
 import 'package:food/providers/history_provider.dart';
-import 'package:food/screens/history_detail_screen.dart';
 import 'package:food/widgets/custom_app_bar.dart';
 import 'package:food/widgets/custom_text.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../others/flutter_toast.dart';
+import '../providers/generative_provider.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -22,12 +25,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => Provider.of<HistoryProvider>(context, listen: false).getHistory());
+    Future.microtask(
+      () => Provider.of<HistoryProvider>(context, listen: false).getHistory(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: CustomAppBar(
         title: "History",
@@ -58,8 +62,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               );
 
               if (shouldClear == true) {
-                await Provider.of<HistoryProvider>(context, listen: false)
-                    .deleteAllHistory();
+                await Provider.of<HistoryProvider>(
+                  context,
+                  listen: false,
+                ).deleteAllHistory();
               }
             },
           ),
@@ -71,9 +77,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             final historyData = historyProvider.his;
 
             if (historyData.isEmpty) {
-              return const Center(
-                child: Text("No history found"),
-              );
+              return const Center(child: Text("No history found"));
             }
 
             return ListView.builder(
@@ -90,99 +94,130 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 }
                 final bool isExpanded = expandText[index] ?? false;
                 return Container(
-                  margin: EdgeInsets.symmetric(horizontal: 10,vertical: 6),
-                  child: GestureDetector(
-                    onTap: (){
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=>HistoryDetailScreen(meal: msg.meal!)));
-                    },
-                    child: Card(
-                      elevation: 2,
-                      child: ListTile(
-                        title: Row(
-                          children: [
-                            Expanded(
-                              flex: 16,
-                              child: Text(
-                                msg.prompt,
-                                textAlign: TextAlign.start,
-                                style: GoogleFonts.poppins(fontWeight: FontWeight.bold,),
+                  margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Card(
+                    elevation: 2,
+                    child: ListTile(
+                      title: Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              msg.prompt,
+                              textAlign: TextAlign.start,
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            Spacer(),
-                            Expanded(flex: 1,
-                                child: GestureDetector(
-                              onTap: ()async{
-                                  await historyProvider.deleteHistory(msg.id);
-                              },
-                              child: Icon(Icons.delete,color: Colors.red.shade300,),))
-                          ],
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (msg.response != null && msg.response!.isNotEmpty)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    msg.response!,
-                                    maxLines: isExpanded ? null : 5,
-                                    overflow: isExpanded
-                                        ? TextOverflow.visible
-                                        : TextOverflow.ellipsis,
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        expandText[index] = !isExpanded;
-                                      });
-                                    },
-                                    child: Text(
-                                      isExpanded ? "Read Less" : "Read More",
-                                      style: const TextStyle(
-                                        color: Colors.blue,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          ),
+                          Spacer(),
+                          Expanded(
+                            flex: 1,
+                            child: Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: () async {
+                                    final textToShare = context
+                                        .read<GenerativeProvider>()
+                                        .responseText;
 
-                            if (imageList.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: SizedBox(
-                                  height: 60,
-                                  child: ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: imageList.length,
-                                    separatorBuilder: (context, index) =>
-                                    const SizedBox(width: 6),
-                                    itemBuilder: (context, i) {
-                                      return ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: Image.file(
-                                          File(imageList[i]),
-                                          width: 70,
-                                          height: 70,
-                                          fit: BoxFit.cover,
-                                        ),
+                                    if (textToShare != null &&
+                                        textToShare.isNotEmpty) {
+                                      await Share.share(
+                                        textToShare,
+                                        subject: "AI Generated Meal Plan",
                                       );
-                                    },
+                                    } else {
+                                      FlutterToast.showToast(
+                                        "no response to share",
+                                      );
+                                    }
+                                  },
+                                  child: const Icon(Icons.share),
+                                ),
+
+                                SizedBox(width: 10),
+                                GestureDetector(
+                                  onTap: () async {
+                                    await historyProvider.deleteHistory(msg.id);
+                                  },
+                                  child: Icon(
+                                    Icons.delete,
+                                    color: Colors.red.shade300,
                                   ),
                                 ),
-                              ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (msg.response != null && msg.response!.isNotEmpty)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  msg.response!,
+                                  maxLines: isExpanded ? null : 5,
+                                  overflow: isExpanded
+                                      ? TextOverflow.visible
+                                      : TextOverflow.ellipsis,
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      expandText[index] = !isExpanded;
+                                    });
+                                  },
+                                  child: Text(
+                                    isExpanded ? "Read Less" : "Read More",
+                                    style: const TextStyle(
+                                      color: Colors.blue,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
 
-                            if (msg.createdAt != null)
-                              CustomText(
-                                text: msg.createdAt != null
-                                    ? DateFormat("yyyy-MM-dd, HH:mm a").format(msg.createdAt!)
-                                    : "",
-                                fontSize: 14,
-                                color: Colors.blue.shade800,
+                          if (imageList.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: SizedBox(
+                                height: 60,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: imageList.length,
+                                  separatorBuilder: (context, index) =>
+                                      const SizedBox(width: 6),
+                                  itemBuilder: (context, i) {
+                                    return ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.file(
+                                        File(imageList[i]),
+                                        width: 70,
+                                        height: 70,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                          ],
-                        ),
+                            ),
+
+                          if (msg.createdAt != null)
+                            CustomText(
+                              text: msg.createdAt != null
+                                  ? DateFormat(
+                                      "yyyy-MM-dd, HH:mm a",
+                                    ).format(msg.createdAt!)
+                                  : "",
+                              fontSize: 14,
+                              color: Colors.blue.shade800,
+                            ),
+                        ],
                       ),
                     ),
                   ),

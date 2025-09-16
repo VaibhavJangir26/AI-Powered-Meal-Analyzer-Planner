@@ -1,11 +1,9 @@
-import 'nutrition_model.dart';
 
 class MealModel {
   final String? id;
   final String? mealName;
   final String? description;
   final List<String>? imagesPath;
-  final Nutrition? nutrition;
   final List<String>? ingredients;
   final int? dailyCalories;
   final List<String>? dietaryRestrictions;
@@ -19,7 +17,6 @@ class MealModel {
     this.mealName,
     this.description,
     this.imagesPath,
-    this.nutrition,
     this.ingredients,
     this.dailyCalories,
     this.dietaryRestrictions,
@@ -35,7 +32,6 @@ class MealModel {
       mealName: json['mealName'] ?? '',
       description: json['description'] ?? '',
       imagesPath: (json['imagesPath'] as List?)?.map((e) => e.toString()).toList(),
-      nutrition: json['nutrition'] != null ? Nutrition.fromJson(json['nutrition']) : null,
       ingredients: List<String>.from(json['ingredients'] ?? []),
       dailyCalories: json['dailyCalories'],
       dietaryRestrictions: List<String>.from(json['dietaryRestrictions'] ?? []),
@@ -52,7 +48,6 @@ class MealModel {
       'mealName': mealName,
       'description': description,
       'imagesPath': imagesPath,
-      'nutrition': nutrition?.toJson(),
       'ingredients': ingredients,
       'dailyCalories': dailyCalories,
       'dietaryRestrictions': dietaryRestrictions,

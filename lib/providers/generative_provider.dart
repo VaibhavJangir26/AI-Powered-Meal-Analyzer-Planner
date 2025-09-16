@@ -8,6 +8,7 @@ import '../others/db_helper.dart';
 import '../model/history_model.dart';
 
 class GenerativeProvider extends ChangeNotifier {
+
   final GenerativeModel geminiModel = GenerativeModel(
     model: "gemini-1.5-flash",
     apiKey: EnvironmentVariable.googleApiUrl,
@@ -41,9 +42,9 @@ class GenerativeProvider extends ChangeNotifier {
       final wrapPrompt =
           '''
       you are a food analysis assistant analyze the provided meal and generate only the following information
-• Meal Identification: Display the identified meal name and a short description.  
-• Nutritional Breakdown: Show calories, protein, carbs, fat, fiber, and other nutrients.  
-• Ingredients List: Display detected ingredients in the meal. 
+• Meal Identification: Display the identified meal name and a short description.
+• Nutritional Breakdown: Show calories, protein, carbs, fat, fiber, and other nutrients.
+• Ingredients List: Display detected ingredients in the meal.
       user prompt: $prompt
       ''';
       final parts = <Part>[

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:food/model/history_model.dart';
-import 'package:food/model/meal_model.dart';
 import '../others/db_helper.dart';
 
 class HistoryProvider extends ChangeNotifier {
@@ -21,7 +20,7 @@ class HistoryProvider extends ChangeNotifier {
             return true;
           }
         })
-        .map((msg) {
+    .map((msg) {
           if (msg.images != null && msg.images!.isNotEmpty) {
             final cleanedImages = msg.images!
                 .split(",")
@@ -37,24 +36,63 @@ class HistoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> addToHistory(
+  //   String prompt,
+  //   String response, {
+  //   String? images,
+  //   MealModel? meal,
+  // }) async {
+  //   final message = HistoryModel(
+  //     id: 0,
+  //     prompt: prompt.trim(),
+  //     response: response.trim(),
+  //     images: images,
+  //     createdAt: DateTime.now(),
+  //     meal: meal,
+  //   );
+  //
+  //   await DBHelper.instance.insert(message.toJson());
+  //   await getHistory();
+  // }
+
+  // Future<void> addToHistory(
+  //     String prompt,
+  //     String response, {
+  //       String? images,
+  //       MealModel? meal,
+  //       Nutrition? nutrition,
+  //     }) async {
+  //   final message = HistoryModel(
+  //     id: 0,
+  //     prompt: prompt.trim(),
+  //     response: response.trim(),
+  //     images: images,
+  //     createdAt: DateTime.now(),
+  //     meal: meal,
+  //     nutrition: nutrition,
+  //   );
+  //
+  //   await DBHelper.instance.insert(message.toJson());
+  //   await getHistory();
+  // }
+
   Future<void> addToHistory(
-    String prompt,
-    String response, {
-    String? images,
-    MealModel? meal,
-  }) async {
+      String prompt,
+      String response, {
+        String? images,
+      }) async {
     final message = HistoryModel(
       id: 0,
       prompt: prompt.trim(),
       response: response.trim(),
       images: images,
       createdAt: DateTime.now(),
-      meal: meal,
     );
 
     await DBHelper.instance.insert(message.toJson());
     await getHistory();
   }
+
 
   Future<void> deleteHistory(int id) async {
     await DBHelper.instance.delete(id);

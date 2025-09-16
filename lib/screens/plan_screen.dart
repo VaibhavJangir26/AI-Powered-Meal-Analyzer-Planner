@@ -3,6 +3,7 @@ import 'package:food/widgets/custom_app_bar.dart';
 import 'package:food/widgets/custom_text.dart';
 import 'package:provider/provider.dart';
 import '../model/meal_model.dart';
+import '../others/flutter_toast.dart';
 import '../providers/generative_provider.dart';
 import '../providers/history_provider.dart';
 import '../providers/meal_provider.dart';
@@ -15,6 +16,8 @@ class PlanScreen extends StatefulWidget {
 }
 
 class _PlanScreenState extends State<PlanScreen> {
+  final mealDescCtrl = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +47,11 @@ class _PlanScreenState extends State<PlanScreen> {
                   ),
                 ),
 
-                CustomText(text: "Calories: ${provider.calories.round()}",fontWeight: FontWeight.bold,fontSize: 16,),
+                CustomText(
+                  text: "Calories: ${provider.calories.round()}",
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
 
                 const SizedBox(height: 20),
                 const Text("Dietary Restrictions"),
@@ -155,6 +162,35 @@ class _PlanScreenState extends State<PlanScreen> {
                   ],
                 ),
 
+                const SizedBox(height: 20),
+
+                CustomText(
+                  text: "Meal Description",
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                TextFormField(
+                  controller: mealDescCtrl,
+                  enableSuggestions: true,
+                  autofocus: true,
+                  autocorrect: true,
+                  maxLines: 5,
+                  minLines: 1,
+                  keyboardType: TextInputType.multiline,
+                  decoration: InputDecoration(
+                    hintText: "Enter Meal Description",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        mealDescCtrl.clear();
+                      },
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 30),
 
                 ElevatedButton(
@@ -166,6 +202,12 @@ class _PlanScreenState extends State<PlanScreen> {
                     ),
                   ),
                   onPressed: () async {
+                    if (mealDescCtrl.text.isEmpty) {
+                      FlutterToast.showToast(
+                        "please enter the meal description",
+                      );
+                      return;
+                    }
                     final genProvider = Provider.of<GenerativeProvider>(
                       context,
                       listen: false,
@@ -185,24 +227,13 @@ Generate a meal plan:
 - Meal types: ${provider.mealTypes.join(", ")}
 """;
                     final res = await genProvider.generatePlanFood(
-                      prompt: prompt,
+                      prompt: "$prompt\n\n${mealDescCtrl.text}",
                       images: [],
                     );
                     if (res != null && res.isNotEmpty) {
-                      final meal = MealModel(
-                        dailyCalories: provider.calories.round(),
-                        dietaryRestrictions: provider.restrictions,
-                        healthGoal: provider.healthGoal,
-                        cuisinePreferences: provider.cuisines,
-                        mealsPerDay: provider.mealPerDay,
-                        createdAt: DateTime.now(),
-                        mealName: provider.mealTypes.join(", "),
-                      );
-
                       await historyProvider.addToHistory(
                         prompt,
                         res,
-                        meal: meal,
                       );
                       showGenBottomSheet(context, provider, res);
                     }
@@ -235,7 +266,11 @@ Generate a meal plan:
     );
   }
 
-  void showGenBottomSheet(BuildContext context, MealPlanProvider provider, String response) {
+  void showGenBottomSheet(
+    BuildContext context,
+    MealPlanProvider provider,
+    String response,
+  ) {
     final genProvider = Provider.of<GenerativeProvider>(context, listen: false);
     final prompt =
         """
@@ -257,7 +292,7 @@ Generate a meal plan:
           child: Consumer<GenerativeProvider>(
             builder: (context, g, _) {
               return SizedBox(
-                height: MediaQuery.of(context).size.height * 0.8,
+                height: MediaQuery.of(context).size.height * 0.7,
                 child: Column(
                   children: [
                     const Padding(
@@ -321,9 +356,11 @@ Generate a meal plan:
       },
     );
 
-    // immediately call AI when bottom sheet opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      genProvider.generatePlanFood(prompt: prompt, images: []);
+      genProvider.generatePlanFood(
+        prompt: "$prompt\n\n$response $prompt\n\n${mealDescCtrl.text}",
+        images: [],
+      );
     });
   }
 }
