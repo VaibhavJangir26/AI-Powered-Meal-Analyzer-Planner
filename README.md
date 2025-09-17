@@ -1,16 +1,62 @@
-# food
+# AI Food Planner App
 
-A new Flutter project.
+## Overview
 
-## Getting Started
+**AI Food Planner** is a Flutter-based mobile application that enables users to upload images of food and receive detailed nutritional information, meal recommendations, and personalized meal plans tailored to specific health goals. The app also includes features like meal history tracking and profile management.
 
-This project is a starting point for a Flutter application.
+The app leverages AI-powered food recognition (via Gemini AI) and combines **Provider** for local state management with **BLoC** for handling API calls to provide a seamless user experience.
 
-A few resources to get you started if this is your first Flutter project:
+---
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Key Features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Image Upload & Food Recognition**  
+  Upload multiple food images and get detailed nutritional info using AI-powered recognition with Gemini AI.
+
+- **Personalized Meal Plans**  
+  Customize meal plans based on your health goals such as weight loss, muscle gain, and disease prevention (e.g., cancer-fighting diets).
+
+- **Meal History**  
+  Track your previous meals with detailed nutritional data, with options to delete or clear your meal history.
+
+- **Profile & Preferences**  
+  Manage your user profile, set health goals, and adjust app settings for a personalized experience.
+
+- **Responsive UI**  
+  Clean, intuitive, and responsive interface designed for all device types.
+
+- **State Management**  
+  Uses **Provider** for local app state and **BLoC** for complex API interactions.
+
+---
+
+## Technologies Used
+
+- **Flutter**  
+- **Dart**  
+- **Provider** (State management)  
+- **BLoC** (API state management)  
+- **Gemini AI** (Food recognition and nutritional analysis)  
+- **Firebase** (Optional: authentication, cloud storage, syncing)  
+- **sqflite** (Local storage before syncing to API/Barto)
+
+---
+Folder Structure
+lib/
+ ├── blocs/              # BLoC files for API interactions
+ ├── models/             # Data models
+ ├── providers/          # Providers for local state management
+ ├── screens/            # UI Screens
+ ├── services/           # API & Gemini AI service integration
+ ├── utils/              # Utility functions and constants
+ └── main.dart           # App entry point
+
+
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/VaibhavJangir26/AI-Powered-Meal-Analyzer-Planner.git
+cd AI-Powered-Meal-Analyzer-Planner
