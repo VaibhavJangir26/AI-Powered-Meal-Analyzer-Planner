@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:food/providers/generative_provider.dart';
 import 'package:food/providers/history_provider.dart';
+import 'package:food/providers/home_generative_provider.dart';
 import 'package:food/providers/img_selector_provider.dart';
 import 'package:food/providers/meal_provider.dart';
 import 'package:food/providers/theme_provider.dart';
@@ -24,10 +25,11 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => GenerativeProvider()),
-        ChangeNotifierProvider(create: (_)=>ImgSelectorProvider()),
-        ChangeNotifierProvider(create: (_)=>HistoryProvider()),
-        ChangeNotifierProvider(create: (_)=>MealPlanProvider()),
-        ChangeNotifierProvider(create: (_)=>ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ImgSelectorProvider()),
+        ChangeNotifierProvider(create: (_) => HistoryProvider()),
+        ChangeNotifierProvider(create: (_) => MealPlanProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => HomeGenerativeProvider()),
       ],
       child: Builder(
         builder: (context) {
@@ -40,7 +42,7 @@ class MyApp extends StatelessWidget {
             themeMode: themeProvider.themeMode,
             home: const SplashScreen(),
           );
-        }
+        },
       ),
     );
   }

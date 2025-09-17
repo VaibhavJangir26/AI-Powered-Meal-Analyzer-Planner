@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 class MealPlanProvider extends ChangeNotifier {
   double calories = 2000;
   String healthGoal = "weight loss";
@@ -46,10 +47,18 @@ class MealPlanProvider extends ChangeNotifier {
   }
 
   void toggleMealType(String type) {
-    mealTypes.contains(type)
-        ? mealTypes.remove(type)
-        : mealTypes.add(type);
+    mealTypes.contains(type) ? mealTypes.remove(type) : mealTypes.add(type);
     notifyListeners();
   }
-}
 
+  void resetAll() {
+    calories = 2000;
+    healthGoal = "weight loss";
+    restrictions = [];
+    cuisines = [];
+    mealPerDay = 3;
+    mealTypes = [];
+    notifyListeners();
+  }
+
+}

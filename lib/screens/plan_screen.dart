@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:food/widgets/custom_app_bar.dart';
 import 'package:food/widgets/custom_text.dart';
 import 'package:provider/provider.dart';
-import '../model/meal_model.dart';
 import '../others/flutter_toast.dart';
 import '../providers/generative_provider.dart';
-import '../providers/history_provider.dart';
 import '../providers/meal_provider.dart';
 
 class PlanScreen extends StatefulWidget {
@@ -20,6 +18,7 @@ class _PlanScreenState extends State<PlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final genProvider = Provider.of<GenerativeProvider>(context, listen: false);
     return Scaffold(
       appBar: CustomAppBar(title: "Meal Planning"),
       body: Consumer<MealPlanProvider>(
@@ -204,20 +203,12 @@ class _PlanScreenState extends State<PlanScreen> {
                   onPressed: () async {
                     if (mealDescCtrl.text.isEmpty) {
                       FlutterToast.showToast(
-                        "please enter the meal description",
+                        "plz enter the meal description",
                       );
                       return;
                     }
-                    final genProvider = Provider.of<GenerativeProvider>(
-                      context,
-                      listen: false,
-                    );
-                    final historyProvider = Provider.of<HistoryProvider>(
-                      context,
-                      listen: false,
-                    );
-                    final prompt =
-                        """
+
+                    final prompt = """
 Generate a meal plan:
 - Calories: ${provider.calories.round()}
 - Goal: ${provider.healthGoal}
@@ -226,38 +217,38 @@ Generate a meal plan:
 - Meals per day: ${provider.mealPerDay}
 - Meal types: ${provider.mealTypes.join(", ")}
 """;
-                    final res = await genProvider.generatePlanFood(
+                    final planGenProvider = context.read<GenerativeProvider>();
+                    final res = await planGenProvider.generatePlanFood(
                       prompt: "$prompt\n\n${mealDescCtrl.text}",
                       images: [],
                     );
                     if (res != null && res.isNotEmpty) {
-                      await historyProvider.addToHistory(
-                        prompt,
-                        res,
-                      );
+                      mealDescCtrl.text = "";
+                      provider.resetAll();
                       showGenBottomSheet(context, provider, res);
                     }
                   },
                   child: Consumer<GenerativeProvider>(
-                    builder: (context, genProvider, _) {
-                      return genProvider.isLoading
+                    builder: (context, planGenProvider, _) {
+                      return planGenProvider.isLoading
                           ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.5,
-                              ),
-                            )
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
+                      )
                           : CustomText(
-                              text: "Generate Meal Plan",
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            );
+                        text: "Generate Meal Plan",
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      );
                     },
                   ),
-                ),
+                )
+
               ],
             ),
           );
@@ -272,15 +263,6 @@ Generate a meal plan:
     String response,
   ) {
     final genProvider = Provider.of<GenerativeProvider>(context, listen: false);
-    final prompt =
-        """
-Generate a meal plan:
-- Calories: ${provider.calories.round()}
-- Goal: ${provider.healthGoal}
-- Restrictions: ${provider.restrictions.join(", ")}
-- Cuisines: ${provider.cuisines.join(", ")}
-- Meals per day: ${provider.mealPerDay}
-""";
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -298,7 +280,7 @@ Generate a meal plan:
                     const Padding(
                       padding: EdgeInsets.all(16.0),
                       child: Text(
-                        "Your AI Generated Meal Plan",
+                        "Meal Plan",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -355,12 +337,5 @@ Generate a meal plan:
         );
       },
     );
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      genProvider.generatePlanFood(
-        prompt: "$prompt\n\n$response $prompt\n\n${mealDescCtrl.text}",
-        images: [],
-      );
-    });
   }
 }

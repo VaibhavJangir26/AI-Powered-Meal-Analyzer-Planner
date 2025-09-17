@@ -57,8 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Consumer<ThemeProvider>(
                         builder: (context, val, _) {
-                          bool isDark =
-                              val.themeMode == ThemeMode.dark;
+                          bool isDark = val.themeMode == ThemeMode.dark;
                           return SwitchListTile(
                             secondary: const Icon(Icons.dark_mode),
                             title: const Text("Dark Theme"),
@@ -123,7 +122,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
-
 
                 SizedBox(height: height * .035),
 

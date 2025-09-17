@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:food/others/flutter_toast.dart';
+import 'package:food/providers/home_generative_provider.dart';
 import 'package:food/providers/img_selector_provider.dart';
 import 'package:food/widgets/custom_text.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<GenerativeProvider>();
+    final provider = context.watch<HomeGenerativeProvider>();
     final imgProvider = context.watch<ImgSelectorProvider>();
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
@@ -55,7 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: imgProvider.images.length,
-                        separatorBuilder: (context,index) => const SizedBox(width: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(12),
@@ -212,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     promtController.clear();
                     imgProvider.removeAllImages();
-                    provider.resText = null;
+                    provider.resetResponse();
                   },
                   child: const CustomText(
                     text: "Clear",
@@ -296,38 +298,44 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Row(
                   children: [
-                    IconButton(onPressed: () {
-                      FlutterToast.showToast("Coming Soon");
-                    }, icon: const Icon(Icons.mic)),
+                    IconButton(
+                      onPressed: () {
+                        FlutterToast.showToast("Coming Soon");
+                      },
+                      icon: const Icon(Icons.mic),
+                    ),
                     const SizedBox(width: 10),
 
                     IconButton(
                       onPressed: () async {
-                        final response = await provider.generatePlanFood(
+                        if (promtController.text.isEmpty &&
+                            imgProvider.images.isEmpty) {
+                          FlutterToast.showToast(
+                            "plz enter a prompt or select images",
+                          );
+                          return;
+                        }
+
+                        final historyProvider = context.read<HistoryProvider>();
+                        final homeGenProvider = context
+                            .read<HomeGenerativeProvider>();
+
+                        final response = await homeGenProvider.generatePlanFood(
                           prompt: promtController.text,
                           images: imgProvider.images
                               .map((x) => x.path)
                               .toList(),
+                          historyProvider: historyProvider,
                         );
 
                         if (response != null && response.isNotEmpty) {
-                          final historyProvider = Provider.of<HistoryProvider>(
-                            context,
-                            listen: false,
-                          );
-
-                          await historyProvider.addToHistory(
-                            promtController.text,
-                            response,
-                            images: imgProvider.images
-                                .map((x) => x.path)
-                                .join(","),
-                          );
+                          promtController.clear();
+                          imgProvider.removeAllImages();
+                          FlutterToast.showToast("response saved");
                         }
                       },
                       icon: const Icon(Icons.send),
                     ),
-
                   ],
                 ),
               ],
@@ -337,6 +345,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
 }

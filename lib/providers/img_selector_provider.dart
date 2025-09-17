@@ -3,8 +3,8 @@ import 'package:food/others/flutter_toast.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ImgSelectorProvider extends ChangeNotifier {
-   List<XFile> images = [];
-   List<XFile> get getImages => images;
+  List<XFile> images = [];
+  List<XFile> get getImages => images;
 
   Future<void> selectImages({required ImageSource source}) async {
     final imagePicker = ImagePicker();
@@ -33,9 +33,8 @@ class ImgSelectorProvider extends ChangeNotifier {
     }
   }
 
-  void removeAllImages(){
+  void removeAllImages() {
     images.clear();
     notifyListeners();
   }
-
 }

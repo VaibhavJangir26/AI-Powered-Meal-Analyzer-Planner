@@ -17,11 +17,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: centerTitle,
-      title: CustomText(
-        text: title,
-          fontWeight: FontWeight.w700,
-          fontSize: 20,
-      ),
+      title: CustomText(text: title, fontWeight: FontWeight.w700, fontSize: 20),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 2,
       shadowColor: Colors.blue.shade200,
